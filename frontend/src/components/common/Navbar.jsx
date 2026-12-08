@@ -33,12 +33,18 @@ function Navbar() {
           MediSlot
         </Link>
 
-        {/* Desktop navigation links */}
+        {/* Desktop navigation links — depend on the logged-in user's role */}
         <nav className="navbar-links">
-          <Link to="/home"         className="navbar-link">Home</Link>
-          <Link to="/book"         className="navbar-link">Book Appointment</Link>
-          <Link to="/appointments" className="navbar-link">My Appointments</Link>
-          <Link to="/doctor"       className="navbar-link">Doctor Panel</Link>
+          <Link to="/home" className="navbar-link">Home</Link>
+          {(!isAuthenticated || user?.role === 'patient') && (
+            <>
+              <Link to="/book"         className="navbar-link">Book Appointment</Link>
+              <Link to="/appointments" className="navbar-link">My Appointments</Link>
+            </>
+          )}
+          {user?.role === 'doctor' && (
+            <Link to="/doctor" className="navbar-link">Doctor Panel</Link>
+          )}
         </nav>
 
         {/* Desktop auth controls */}
@@ -76,10 +82,16 @@ function Navbar() {
       {/* Mobile dropdown */}
       {open && (
         <nav className="navbar-mobile">
-          <Link to="/home"         className="navbar-link" onClick={closeMenu}>Home</Link>
-          <Link to="/book"         className="navbar-link" onClick={closeMenu}>Book Appointment</Link>
-          <Link to="/appointments" className="navbar-link" onClick={closeMenu}>My Appointments</Link>
-          <Link to="/doctor"       className="navbar-link" onClick={closeMenu}>Doctor Panel</Link>
+          <Link to="/home" className="navbar-link" onClick={closeMenu}>Home</Link>
+          {(!isAuthenticated || user?.role === 'patient') && (
+            <>
+              <Link to="/book"         className="navbar-link" onClick={closeMenu}>Book Appointment</Link>
+              <Link to="/appointments" className="navbar-link" onClick={closeMenu}>My Appointments</Link>
+            </>
+          )}
+          {user?.role === 'doctor' && (
+            <Link to="/doctor" className="navbar-link" onClick={closeMenu}>Doctor Panel</Link>
+          )}
 
           {isAuthenticated ? (
             <>
