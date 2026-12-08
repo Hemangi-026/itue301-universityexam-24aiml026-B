@@ -8,9 +8,11 @@ import BookAppointment from '../pages/BookAppointment';
 import MyAppointments from '../pages/MyAppointments';
 import DoctorPanel from '../pages/DoctorPanel';
 import NotFound from '../pages/NotFound';
+import ProtectedRoute from '../components/common/ProtectedRoute';
 
 // AppRoutes: the central URL -> page mapping.
-// Private pages will later be wrapped in <ProtectedRoute> once auth exists.
+// Private pages are wrapped in ProtectedRoute (login required);
+// the doctor panel additionally requires role 'doctor'.
 function AppRoutes() {
   return (
     <Routes>
@@ -19,10 +21,43 @@ function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/home" element={<Home />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/book" element={<BookAppointment />} />
-      <Route path="/appointments" element={<MyAppointments />} />
-      <Route path="/doctor" element={<DoctorPanel />} />
+
+      {/* Private pages — login required */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/book"
+        element={
+          <ProtectedRoute>
+            <BookAppointment />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/appointments"
+        element={
+          <ProtectedRoute>
+            <MyAppointments />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Doctor panel — login AND role 'doctor' required */}
+      <Route
+        path="/doctor"
+        element={
+          <ProtectedRoute role="doctor">
+            <DoctorPanel />
+          </ProtectedRoute>
+        }
+      />
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -456,3 +456,20 @@
     padding-block: var(--space-5);
   }
 }
+
+/* ------------------------------------------------------------------
+   Navbar user group (shown when logged in)
+   ------------------------------------------------------------------ */
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.navbar-username {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}

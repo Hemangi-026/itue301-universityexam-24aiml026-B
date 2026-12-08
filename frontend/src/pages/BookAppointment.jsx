@@ -1,4 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import doctorService from '../services/doctorService';
+import appointmentService from '../services/appointmentService';
+import { useAuth } from '../context/AuthContext';
 
 // The 8 allowed time slots — matches the Appointment model's enum.
 const TIME_SLOTS = [
@@ -14,15 +18,11 @@ const VISIT_TYPES = [
   { value: 'video',     label: 'Video' },
 ];
 
-// Placeholder doctor list — will be replaced by data fetched from the
-// backend (doctorService.getDoctors()) once the API is connected.
-// Shape per doctor: { _id, name, specialization, consultationFee }
-const doctors = [];
-
-// BookAppointment: the appointment booking form.
-// No API call yet — the TODO block inside handleSubmit is where the
-// real booking request will go.
+// BookAppointment: booking form. Doctors are fetched live from the
+// backend when the page loads; submitting books via the real API.
 function BookAppointment() {
+  const { token } = useAuth();   // JWT — attached automatically by api.js
+  const navigate = useNavigate();
   // --- Form state (all inputs are controlled) --------------------------
   const [values, setValues] = useState({
     doctorId: '',
@@ -34,6 +34,46 @@ function BookAppointment() {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  // --- Doctors: fetched from the backend on page load ------------------
+  const [doctors, setDoctors] = useState([]);   // available doctors only
+  const [loadingDoctors, setLoadingDoctors] = useState(true);
+  const [doctorsError, setDoctorsError] = useState('');
+
+  // --- Booking result / error from the API -----------------------------
+  const [serverError, setServerError] = useState('');
+  const [booked, setBooked] = useState(null);   // created appointment
+
+  // Fetch doctors once when the page mounts.
+  useEffect(() => {
+    let active = true; // ignore the result if the page unmounted meanwhile
+
+    (async () => {
+      try {
+        setDoctorsError('');
+        const data = await doctorService.getDoctors();
+
+        // Backend response shape: { success, count, doctors: [...] }
+        const available = (data.doctors || []).filter(
+          (d) => d.isAvailable === true
+        );
+        if (active) setDoctors(available);
+      } catch (err) {
+        if (active) {
+          setDoctorsError(
+            err.message || 'Could not load doctors. Is the backend running?'
+          );
+        }
+      } finally {
+        if (active) setLoadingDoctors(false);
+      }
+    })();
+
+    // Cleanup: mark the effect inactive after unmount
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Today's date (local timezone) in YYYY-MM-DD — the earliest allowed date.
   const today = new Date().toLocaleDateString('en-CA');
@@ -61,10 +101,9 @@ function BookAppointment() {
   };
 
   // Look up the currently selected doctor's base fee.
-  // Returns undefined when no doctor is chosen yet.
   const selectedDoctor = useMemo(
     () => doctors.find((d) => d._id === values.doctorId),
-    [values.doctorId]
+    [values.doctorId, doctors]
   );
 
   // The fee is DERIVED, never stored in state:
@@ -82,6 +121,7 @@ function BookAppointment() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
+    if (serverError) setServerError('');
     if (touched[name] || errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
     }
@@ -93,8 +133,14 @@ function BookAppointment() {
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // No valid session -> go log in first. Never submit without a token.
+    if (!token) {
+      navigate('/login', { state: { from: '/book' } });
+      return;
+    }
 
     const newErrors = {
       doctorId:  validateField('doctorId',  values.doctorId),
@@ -105,24 +151,35 @@ function BookAppointment() {
     setErrors(newErrors);
     setTouched({ doctorId: true, date: true, timeSlot: true, visitType: true });
 
-    if (Object.values(newErrors).some((msg) => msg)) return;
+    if (Object.values(newErrors).some((msg) => msg)) {
+      setServerError('');
+      return;
+    }
 
-    // ---- Future API integration point -------------------------------
-    // setSubmitting(true);
-    // try {
-    //   const payload = { ...values, fee };
-    //   await appointmentService.book(payload);   // includes computed fee
-    //   // navigate('/appointments') or success toast
-    // } catch (err) {
-    //   // show slot-taken / server error
-    // } finally {
-    //   setSubmitting(false);
-    // }
-    // ------------------------------------------------------------------
-    // eslint-disable-next-line no-console
-    console.log('Booking form valid, ready for API integration:', values, {
-      fee,
-    });
+    // --- Real booking: the selected doctorId IS sent to the backend ---
+    setSubmitting(true);
+    setServerError('');
+    try {
+      const data = await appointmentService.book({
+        doctorId: values.doctorId,   // MongoDB _id from the fetched list
+        date: values.date,
+        timeSlot: values.timeSlot,
+        visitType: values.visitType,
+      });
+      setBooked(data.appointment);
+      // Reset the form for a fresh booking
+      setValues({ doctorId: '', date: '', timeSlot: '', visitType: 'in-person' });
+      setTouched({});
+    } catch (err) {
+      if (err.status === 401) {
+        // Token missing/expired — go to login, don't show a raw API error
+        navigate('/login', { state: { from: '/book' } });
+        return;
+      }
+      setServerError(err.message || 'Booking failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -136,9 +193,36 @@ function BookAppointment() {
             Fill in the details below to reserve your slot
           </p>
 
+          {/* Success message after a booking */}
+          {booked && (
+            <div className="alert alert-success" role="status">
+              Booked! {booked.appointmentNo} on {booked.date?.slice(0, 10)}{' '}
+              at {booked.timeSlot} (fee ₹ {booked.fee}). See My Appointments
+              for details.
+            </div>
+          )}
+
+          {/* Doctor loading / error states */}
+          {loadingDoctors && (
+            <div className="alert alert-info" role="status">
+              Loading doctors...
+            </div>
+          )}
+          {doctorsError && (
+            <div className="alert alert-danger" role="alert">
+              {doctorsError}
+            </div>
+          )}
+
+          {!loadingDoctors && !doctorsError && doctors.length === 0 && (
+            <div className="alert alert-info" role="status">
+              No doctors are currently available. Please try again later.
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} noValidate>
 
-            {/* 1. Doctor dropdown */}
+            {/* 1. Doctor dropdown (from the backend, available only) */}
             <div className="form-group">
               <label htmlFor="doctorId" className="form-label">Doctor</label>
               <select
@@ -148,6 +232,7 @@ function BookAppointment() {
                 value={values.doctorId}
                 onChange={handleChange}
                 onBlur={handleBlur}
+                disabled={loadingDoctors || doctors.length === 0}
               >
                 <option value="">-- Select a doctor --</option>
                 {doctors.map((doctor) => (
@@ -249,11 +334,18 @@ function BookAppointment() {
               </span>
             </div>
 
+            {/* Booking error from the backend */}
+            {serverError && (
+              <div className="alert alert-danger" role="alert">
+                {serverError}
+              </div>
+            )}
+
             {/* 6. Submit */}
             <button
               type="submit"
               className="btn btn-primary btn-lg w-full mt-2"
-              disabled={submitting}
+              disabled={submitting || loadingDoctors}
             >
               {submitting ? 'Booking...' : 'Book Appointment'}
             </button>

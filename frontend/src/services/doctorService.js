@@ -1,4 +1,10 @@
-// doctorService: functions for doctor API calls
-// (list doctors, availability) — to be implemented after backend doctor routes exist.
+// doctorService: doctor-related API calls.
+import api from './api';
 
-export default {};
+// GET /doctors — returns { success, count, doctors: [...] }
+const getDoctors = async () => {
+  const data = await api.get('/doctors');
+  return data; // { success, count, doctors }
+};
+
+export default { getDoctors };

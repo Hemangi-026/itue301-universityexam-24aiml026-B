@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 // Register: patient sign-up form (name, email, phone, password).
-// Patients only — no role selection; the backend assigns role 'patient'.
-// No backend call yet — the TODO block inside handleSubmit is where the
-// real registration request goes.
+// On a valid submit, calls the real backend via AuthContext.register()
+// and redirects to /home on success.
 function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
   // --- Form state (all controlled inputs) ------------------------------
   const [values, setValues] = useState({
     name: '',
@@ -21,6 +23,7 @@ function Register() {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState('');
 
   // --- Validation ---------------------------------------------------------
   // Returns an error message string, or '' when the field is valid.
@@ -58,6 +61,7 @@ function Register() {
     const { name, value } = e.target;
     const nextValues = { ...values, [name]: value };
     setValues(nextValues);
+    if (serverError) setServerError('');
 
     // Live re-validate only fields already touched or errored.
     if (touched[name] || errors[name]) {
@@ -87,7 +91,7 @@ function Register() {
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newErrors = {
@@ -103,31 +107,28 @@ function Register() {
       password: true, confirmPassword: true,
     });
 
-    if (Object.values(newErrors).some((msg) => msg)) return;
+    if (Object.values(newErrors).some((msg) => msg)) {
+      setServerError('');
+      return;
+    }
 
-    // ---- Future API integration point -------------------------------
-    // setSubmitting(true);
-    // try {
-    //   // role: 'patient' is set by the backend default — never sent
-    //   const data = await authService.register({
-    //     name: values.name.trim(),
-    //     email: values.email.trim().toLowerCase(),
-    //     phone: values.phone.trim(),
-    //     password: values.password,       // hashed with bcrypt on server
-    //   });
-    //   // auto-login or navigate('/login') with a success message
-    // } catch (err) {
-    //   // show "email already registered" / server error
-    // } finally {
-    //   setSubmitting(false);
-    // }
-    // ------------------------------------------------------------------
-    // eslint-disable-next-line no-console
-    console.log('Registration form valid, ready for API integration:', {
-      name: values.name,
-      email: values.email,
-      phone: values.phone,
-    });
+    // --- Real backend call ---------------------------------------------
+    // confirmPassword is UI-only — never sent to the server.
+    setSubmitting(true);
+    setServerError('');
+    try {
+      await register(
+        values.name.trim(),
+        values.email.trim(),
+        values.phone.trim(),
+        values.password
+      );
+      navigate('/home'); // success -> logged in and on the home page
+    } catch (err) {
+      setServerError(err.message || 'Registration failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -271,7 +272,7 @@ function Register() {
               )}
             </div>
 
-            {/* 6. Submit */}
+            {/* 6. Submit — loading state while the request is in flight */}
             <button
               type="submit"
               className="btn btn-primary btn-lg w-full mt-2"
@@ -279,6 +280,13 @@ function Register() {
             >
               {submitting ? 'Creating account...' : 'Create Account'}
             </button>
+
+            {/* Backend error, e.g. duplicate email */}
+            {serverError && (
+              <div className="alert alert-danger mt-4" role="alert">
+                {serverError}
+              </div>
+            )}
           </form>
 
           {/* Link back to Login */}

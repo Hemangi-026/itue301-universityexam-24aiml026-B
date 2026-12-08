@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 // Login: email + password form with client-side validation.
-// No backend call yet — when the API is ready, the TODO block inside
-// handleSubmit is where the real request goes.
+// On a valid submit, calls the real backend via AuthContext.login()
+// and redirects to the page the user came from (or /home).
 function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation(); // where the user was trying to go
   // --- Form state -------------------------------------------------------
   const [values, setValues] = useState({ email: '', password: '' });
 
@@ -12,11 +16,8 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false); // show/hide toggle
   const [errors, setErrors] = useState({});                  // field errors
   const [touched, setTouched] = useState({});                // fields user visited
-  const [submitting, setSubmitting] = useState(false);       // button spinner state
-
-  // Message shown after a successful form validation — makes it explicit
-  // that no real login happened (backend not connected yet).
-  const [notice, setNotice] = useState('');
+  const [submitting, setSubmitting] = useState(false);       // button loading state
+  const [serverError, setServerError] = useState('');        // backend error message
 
   // Validate a single field, return an error message or ''.
   const validateField = (name, value) => {
@@ -38,7 +39,7 @@ function Login() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
-    if (notice) setNotice(''); // typing again dismisses the notice
+    if (serverError) setServerError(''); // typing clears the server error
 
     // Re-validate live, but only for fields already touched/errored,
     // so errors don't appear before the user has even typed.
@@ -54,8 +55,8 @@ function Login() {
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
-  // Submit: validate everything, then (later) call the API.
-  const handleSubmit = (e) => {
+  // Submit: validate the form, then call the real backend.
+  const handleSubmit = async (e) => {
     e.preventDefault(); // stop the browser from reloading the page
 
     const newErrors = {
@@ -67,25 +68,23 @@ function Login() {
 
     // Stop if anything is invalid
     if (newErrors.email || newErrors.password) {
-      setNotice(''); // hide the notice when the form is invalid again
+      setServerError('');
       return;
     }
 
-    // ---- Future API integration point -------------------------------
-    // setSubmitting(true);
-    // try {
-    //   const data = await authService.login(values);
-    //   // store token in AuthContext, then navigate('/dashboard')
-    // } catch (err) {
-    //   // show server error message
-    // } finally {
-    //   setSubmitting(false);
-    // }
-    // --------------------------------------------------------------
-
-    // Form is valid but there is no backend yet — do NOT pretend the
-    // login succeeded. Show a clear message instead.
-    setNotice('Login functionality will be available after backend integration.');
+    // --- Real backend call ---------------------------------------------
+    setSubmitting(true);
+    setServerError('');
+    try {
+      await login(values.email.trim(), values.password);
+      // Send the user back to the page they were trying to reach
+      navigate(location.state?.from || '/home');
+    } catch (err) {
+      // Show the backend's message (e.g. "Invalid email or password.")
+      setServerError(err.message || 'Login failed. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -160,7 +159,7 @@ function Login() {
               {errors.password && <span className="form-error">{errors.password}</span>}
             </div>
 
-            {/* Submit */}
+            {/* Submit — loading state while the request is in flight */}
             <button
               type="submit"
               className="btn btn-primary btn-lg w-full mt-2"
@@ -169,10 +168,10 @@ function Login() {
               {submitting ? 'Logging in...' : 'Login'}
             </button>
 
-            {/* Shown only after a valid submit while no backend exists */}
-            {notice && (
-              <div className="alert alert-info mt-4" role="status">
-                {notice}
+            {/* Backend error, e.g. invalid credentials */}
+            {serverError && (
+              <div className="alert alert-danger mt-4" role="alert">
+                {serverError}
               </div>
             )}
           </form>

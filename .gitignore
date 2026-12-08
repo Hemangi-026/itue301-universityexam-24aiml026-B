@@ -4,3 +4,4 @@ backend/node_modules/
 frontend/dist/
 .env
 backend/.env
+backend/frontend/
