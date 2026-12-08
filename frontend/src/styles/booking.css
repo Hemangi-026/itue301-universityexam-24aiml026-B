@@ -1,0 +1,190 @@
+/* ==========================================================================
+   MediSlot — Booking Page
+   --------------------------------------------------------------------------
+   Dashboard-style layout: form card on the left, info sidebar on the
+   right. Collapses to one column on tablet/mobile.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------
+   Layout
+   ------------------------------------------------------------------ */
+
+.booking-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* ------------------------------------------------------------------
+   Form card
+   ------------------------------------------------------------------ */
+
+.booking-card {
+  padding: var(--space-7) var(--space-6);
+}
+
+.booking-card h2 {
+  margin-bottom: var(--space-1);
+}
+
+/* Small helper text under a field (e.g. "Morning slots only") */
+.form-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-faint);
+}
+
+/* ------------------------------------------------------------------
+   Visit type segmented control
+   ------------------------------------------------------------------ */
+
+.visit-type-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.visit-type-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  color: var(--color-text-soft);
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+              color 0.2s ease;
+}
+
+/* The radio input itself is visually hidden — the label is the button */
+.visit-type-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.visit-type-option:hover {
+  border-color: var(--color-primary);
+}
+
+.visit-type-option.selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+/* Keyboard accessibility for the hidden radio */
+.visit-type-option input:focus-visible + span {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ------------------------------------------------------------------
+   Fee summary box
+   ------------------------------------------------------------------ */
+
+.fee-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background-color: var(--color-bg-section);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.fee-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.fee-note {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-soft);
+  margin-top: 2px;
+}
+
+.fee-amount {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------
+   Info sidebar
+   ------------------------------------------------------------------ */
+
+.booking-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  position: sticky;
+  top: calc(var(--navbar-height) + var(--space-4));
+}
+
+.booking-info-card {
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+.booking-info-card h3 {
+  font-size: var(--font-size-md);
+  margin-bottom: var(--space-3);
+}
+
+.booking-info-card ol,
+.booking-info-card ul {
+  padding-left: var(--space-5);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ------------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .booking-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  /* Sidebar follows the form normally on small screens */
+  .booking-info {
+    position: static;
+  }
+
+  .booking-card {
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+@media (max-width: 480px) {
+  .booking-card {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .fee-summary {
+    flex-direction: column;
+    text-align: center;
+  }
+}

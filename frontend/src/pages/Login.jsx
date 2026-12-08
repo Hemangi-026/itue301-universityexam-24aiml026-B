@@ -1,0 +1,191 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+
+// Login: email + password form with client-side validation.
+// No backend call yet — when the API is ready, the TODO block inside
+// handleSubmit is where the real request goes.
+function Login() {
+  // --- Form state -------------------------------------------------------
+  const [values, setValues] = useState({ email: '', password: '' });
+
+  // --- UI state ---------------------------------------------------------
+  const [showPassword, setShowPassword] = useState(false); // show/hide toggle
+  const [errors, setErrors] = useState({});                  // field errors
+  const [touched, setTouched] = useState({});                // fields user visited
+  const [submitting, setSubmitting] = useState(false);       // button spinner state
+
+  // Message shown after a successful form validation — makes it explicit
+  // that no real login happened (backend not connected yet).
+  const [notice, setNotice] = useState('');
+
+  // Validate a single field, return an error message or ''.
+  const validateField = (name, value) => {
+    switch (name) {
+      case 'email':
+        if (!value.trim()) return 'Email is required';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))
+          return 'Please enter a valid email address';
+        return '';
+      case 'password':
+        if (!value) return 'Password is required';
+        return '';
+      default:
+        return '';
+    }
+  };
+
+  // Update state + clear the field's error as the user types.
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+    if (notice) setNotice(''); // typing again dismisses the notice
+
+    // Re-validate live, but only for fields already touched/errored,
+    // so errors don't appear before the user has even typed.
+    if (touched[name] || errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+    }
+  };
+
+  // Mark a field as touched when the user leaves it, then validate.
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+  };
+
+  // Submit: validate everything, then (later) call the API.
+  const handleSubmit = (e) => {
+    e.preventDefault(); // stop the browser from reloading the page
+
+    const newErrors = {
+      email: validateField('email', values.email),
+      password: validateField('password', values.password),
+    };
+    setErrors(newErrors);
+    setTouched({ email: true, password: true });
+
+    // Stop if anything is invalid
+    if (newErrors.email || newErrors.password) {
+      setNotice(''); // hide the notice when the form is invalid again
+      return;
+    }
+
+    // ---- Future API integration point -------------------------------
+    // setSubmitting(true);
+    // try {
+    //   const data = await authService.login(values);
+    //   // store token in AuthContext, then navigate('/dashboard')
+    // } catch (err) {
+    //   // show server error message
+    // } finally {
+    //   setSubmitting(false);
+    // }
+    // --------------------------------------------------------------
+
+    // Form is valid but there is no backend yet — do NOT pretend the
+    // login succeeded. Show a clear message instead.
+    setNotice('Login functionality will be available after backend integration.');
+  };
+
+  return (
+    <div className="page-wrapper">
+      <div className="container auth-layout">
+
+        {/* Left panel: healthcare-themed info, hidden on mobile */}
+        <aside className="auth-panel">
+          <div className="auth-panel-content">
+            <span className="badge badge-info">Welcome back</span>
+            <h1>Your health, one slot away</h1>
+            <p>
+              Log in to manage your appointments, view upcoming visits and
+              book new slots with your doctor — in just a few clicks.
+            </p>
+            <ul className="auth-panel-points">
+              <li>🩺 Choose from trusted doctors</li>
+              <li>📅 Morning slots from 09:00 to 12:30</li>
+              <li>🔒 Your data stays private</li>
+            </ul>
+          </div>
+        </aside>
+
+        {/* Right panel: the login form */}
+        <div className="auth-card card">
+          <h2>Log in to MediSlot</h2>
+          <p className="auth-subtitle">Enter your details below</p>
+
+          <form onSubmit={handleSubmit} noValidate>
+
+            {/* Email */}
+            <div className="form-group">
+              <label htmlFor="email" className="form-label">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                className={`input ${errors.email ? 'error' : ''}`}
+                placeholder="you@example.com"
+                value={values.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                autoComplete="email"
+              />
+              {errors.email && <span className="form-error">{errors.email}</span>}
+            </div>
+
+            {/* Password with show/hide */}
+            <div className="form-group">
+              <label htmlFor="password" className="form-label">Password</label>
+              <div className="password-field">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  className={`input ${errors.password ? 'error' : ''}`}
+                  placeholder="Enter your password"
+                  value={values.password}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {errors.password && <span className="form-error">{errors.password}</span>}
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg w-full mt-2"
+              disabled={submitting}
+            >
+              {submitting ? 'Logging in...' : 'Login'}
+            </button>
+
+            {/* Shown only after a valid submit while no backend exists */}
+            {notice && (
+              <div className="alert alert-info mt-4" role="status">
+                {notice}
+              </div>
+            )}
+          </form>
+
+          {/* Link to Register */}
+          <p className="auth-switch">
+            New to MediSlot?{' '}
+            <Link to="/register">Create an account</Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Login;

@@ -1,0 +1,90 @@
+/* ==========================================================================
+   MediSlot — Global Styles (entry point)
+   --------------------------------------------------------------------------
+   Import order matters:
+   1. variables.css  — tokens everything else depends on
+   2. layout.css     — utility classes
+   3. components.css  — reusable component classes
+   Then global element styles (body, headings, links, tables).
+   ========================================================================== */
+
+@import './styles/variables.css';
+@import './styles/layout.css';
+@import './styles/components.css';
+@import './styles/auth.css';
+@import './styles/booking.css';
+@import './styles/doctor-panel.css';
+
+/* ------------------------------------------------------------------
+   Base reset & body
+   ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height);
+  color: var(--color-text);        /* dark navy */
+  background-color: var(--color-bg); /* clean white */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ------------------------------------------------------------------
+   Headings
+   ------------------------------------------------------------------ */
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 var(--space-3);
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+
+p { margin: 0 0 var(--space-3); }
+
+/* ------------------------------------------------------------------
+   Links
+   ------------------------------------------------------------------ */
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover { color: var(--color-primary-dark); }
+
+/* ------------------------------------------------------------------
+   Lists, images, tables
+   ------------------------------------------------------------------ */
+
+ul, ol { padding-left: var(--space-5); margin: 0 0 var(--space-3); }
+
+img, svg { max-width: 100%; display: block; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+th, td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-light);
+}
+th {
+  font-weight: 600;
+  color: var(--color-text-soft);
+  background-color: var(--color-bg-subtle);
+}

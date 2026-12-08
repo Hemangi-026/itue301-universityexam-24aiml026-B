@@ -1,0 +1,166 @@
+/* ==========================================================================
+   MediSlot Design System — Layout Utilities
+   --------------------------------------------------------------------------
+   Utility classes for page structure, grids, flexbox, spacing and display.
+   These are building blocks — compose them on elements in JSX.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------
+   Page shell
+   ------------------------------------------------------------------ */
+
+/* .container centers the page content and sets a max width */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;        /* center horizontally */
+  padding-inline: var(--space-5);
+}
+
+/* .page-wrapper is placed on the outermost div of each page */
+.page-wrapper {
+  min-height: calc(100vh - var(--navbar-height));
+  background-color: var(--color-bg);
+  padding-block: var(--space-7);
+}
+
+/* .section-wrapper is placed on alternating colored sections */
+.section-wrapper {
+  background-color: var(--color-bg-section);
+  padding-block: var(--space-7);
+}
+
+/* ------------------------------------------------------------------
+   Flexbox utilities
+   ------------------------------------------------------------------ */
+
+.flex            { display: flex; }
+.flex-col        { display: flex; flex-direction: column; }
+.flex-wrap       { flex-wrap: wrap; }
+.items-center    { align-items: center; }
+.items-start     { align-items: flex-start; }
+.items-end       { align-items: flex-end; }
+.justify-center  { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.justify-end     { justify-content: flex-end; }
+.gap-1           { gap: var(--space-1); }
+.gap-2           { gap: var(--space-2); }
+.gap-3           { gap: var(--space-3); }
+.gap-4           { gap: var(--space-4); }
+.gap-5           { gap: var(--space-5); }
+.gap-6           { gap: var(--space-6); }
+
+/* ------------------------------------------------------------------
+   Grid system
+   ------------------------------------------------------------------ */
+
+/* Two-column responsive grid */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-5);
+}
+
+/* Three-column responsive grid */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+}
+
+/* Four-column responsive grid */
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-5);
+}
+
+/* Auto-fill grid: items are as wide as 240px and auto-wrap */
+.grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-5);
+}
+
+/* ------------------------------------------------------------------
+   Spacing utilities  (margin / padding)
+   ------------------------------------------------------------------ */
+
+.mt-1 { margin-top:    var(--space-1); }
+.mt-2 { margin-top:    var(--space-2); }
+.mt-3 { margin-top:    var(--space-3); }
+.mt-4 { margin-top:    var(--space-4); }
+.mt-5 { margin-top:    var(--space-5); }
+.mt-6 { margin-top:    var(--space-6); }
+.mt-7 { margin-top:    var(--space-7); }
+
+.mb-1 { margin-bottom: var(--space-1); }
+.mb-2 { margin-bottom: var(--space-2); }
+.mb-3 { margin-bottom: var(--space-3); }
+.mb-4 { margin-bottom: var(--space-4); }
+.mb-5 { margin-bottom: var(--space-5); }
+.mb-6 { margin-bottom: var(--space-6); }
+.mb-7 { margin-bottom: var(--space-7); }
+
+.p-3 { padding: var(--space-3); }
+.p-4 { padding: var(--space-4); }
+.p-5 { padding: var(--space-5); }
+.p-6 { padding: var(--space-6); }
+
+/* ------------------------------------------------------------------
+   Text alignment and visibility
+   ------------------------------------------------------------------ */
+
+.text-center { text-align: center; }
+.text-left   { text-align: left; }
+.text-right  { text-align: right; }
+.w-full      { width: 100%; }
+
+/* ------------------------------------------------------------------
+   Responsive breakpoints
+   Tablet: ≤ 768px   Mobile: ≤ 480px
+   ------------------------------------------------------------------ */
+
+@media (max-width: 768px) {
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .container {
+    padding-inline: var(--space-4);
+  }
+
+  .page-wrapper {
+    padding-block: var(--space-5);
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* ------------------------------------------------------------------
+   App shell: stretches full height so the footer always sits at the
+   bottom even when page content is short.
+   ------------------------------------------------------------------ */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-shell > .page-wrapper {
+  flex: 1;
+}
+
+/* Main area between navbar and footer; grows to push footer down */
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}

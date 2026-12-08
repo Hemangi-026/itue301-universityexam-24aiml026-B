@@ -1,0 +1,81 @@
+/* ==========================================================================
+   MediSlot Design System — Variables
+   --------------------------------------------------------------------------
+   Every color, font, size and shadow used anywhere in the app is defined
+   here ONCE. Components reference these variables, never raw values.
+   Change a variable here → the whole app updates consistently.
+   ========================================================================== */
+
+:root {
+  /* ---------- Colors ---------- */
+
+  /* Brand: soft blue */
+  --color-primary: #2f7fd6;
+  --color-primary-dark: #1f5fa8;
+  --color-primary-light: #eaf2fb;
+
+  /* Text: dark navy */
+  --color-text: #16294a;
+  --color-text-soft: #55677f;
+  --color-text-faint: #8a99ad;
+
+  /* Backgrounds: clean white + light blue sections */
+  --color-bg: #ffffff;
+  --color-bg-section: #eaf2fb;
+  --color-bg-subtle: #f5f8fc;
+
+  /* Status colors */
+  --color-success: #1e9e6a;
+  --color-success-bg: #e4f6ee;
+  --color-danger: #d64545;
+  --color-danger-bg: #fbeaea;
+  --color-warning: #c98a1b;
+  --color-warning-bg: #fbf3e2;
+
+  /* Lines and borders */
+  --color-border: #d9e2ee;
+  --color-border-light: #e8eef6;
+
+  /* ---------- Typography ---------- */
+
+  --font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+  --font-size-xs: 0.75rem;    /* 12px — captions, badges */
+  --font-size-sm: 0.875rem;  /* 14px — secondary text */
+  --font-size-md: 1rem;      /* 16px — body text */
+  --font-size-lg: 1.25rem;   /* 20px — sub-headings */
+  --font-size-xl: 1.75rem;   /* 28px — section headings */
+  --font-size-2xl: 2.25rem;  /* 36px — page titles */
+
+  --line-height: 1.6;
+
+  /* ---------- Spacing scale (multiples of 4px) ---------- */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---------- Border radius ---------- */
+
+  --radius-sm: 6px;   /* badges, small chips */
+  --radius-md: 10px; /* inputs, buttons */
+  --radius-lg: 16px; /* cards, modals */
+  --radius-full: 9999px; /* pills, avatars */
+
+  /* ---------- Shadows (soft, layered) ---------- */
+
+  --shadow-sm: 0 1px 3px rgba(22, 41, 74, 0.08);
+  --shadow-md: 0 4px 12px rgba(22, 41, 74, 0.1);
+  --shadow-lg: 0 10px 30px rgba(22, 41, 74, 0.14);
+  --shadow-focus: 0 0 0 3px rgba(47, 127, 214, 0.3);
+
+  /* ---------- Layout ---------- */
+
+  --container-max: 1120px;
+  --navbar-height: 64px;
+}
